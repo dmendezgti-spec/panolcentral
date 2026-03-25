@@ -1,0 +1,354 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte por curso - Sistema de Pañol</title>
+    <style>
+        :root {
+            --azul: #003f7d;
+            --azul-claro: #1769aa;
+            --amarillo: #ffc727;
+            --fondo: #f4f6fb;
+            --texto: #222;
+            --borde-card: #dde3f0;
+            --error: #c62828;
+            --success: #2e7d32;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        .topbar {
+            background: var(--azul);
+            color: #fff;
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-colegio {
+            height: 40px;
+        }
+        .topbar-title-main {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .topbar-title-sub {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        .topbar-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            margin-left: 10px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+        .topbar-links a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 24px auto 40px;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+            border: 1px solid var(--borde-card);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+        }
+
+        .card-header {
+            font-weight: bold;
+            color: var(--azul);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            background: #e3f2fd;
+            color: var(--azul);
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        select {
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid #cfd3dc;
+            font-size: 13px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 2px rgba(23,105,170,0.18);
+        }
+
+        .filtros-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filtros-form button {
+            padding: 7px 14px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-filtrar {
+            background: var(--azul-claro);
+            color: #fff;
+        }
+
+        .btn-filtrar:hover {
+            background: var(--azul);
+        }
+
+        .btn-limpiar {
+            background: #e0e3f0;
+            color: var(--azul);
+        }
+
+        .messages {
+            margin-bottom: 8px;
+        }
+        .msg-error {
+            background: #ffebee;
+            color: var(--error);
+            border-left: 4px solid var(--error);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+        .msg-success {
+            background: #e8f5e9;
+            color: var(--success);
+            border-left: 4px solid var(--success);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        thead {
+            background: #e3e7f5;
+        }
+        th, td {
+            border: 1px solid #d0d5e4;
+            padding: 6px 8px;
+            text-align: left;
+        }
+        th {
+            font-weight: 600;
+            color: var(--azul);
+        }
+
+        .comentario-input {
+            width: 100%;
+            padding: 4px 6px;
+            font-size: 12px;
+            border-radius: 4px;
+            border: 1px solid #cfd3dc;
+            margin-bottom: 4px;
+        }
+
+        .btn-devolver {
+            padding: 4px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+            border: none;
+            background: var(--amarillo);
+            color: #333;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-devolver:hover {
+            background: #ffcf45;
+        }
+
+        @media (max-width: 900px) {
+            table {
+                font-size: 12px;
+            }
+            th, td { padding: 4px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="topbar-left">
+        <img src="{% static 'img/logo_salesianos.png' %}" alt="Salesianos" class="logo-colegio">
+        <div>
+            <div class="topbar-title-main">Reporte por curso</div>
+            <div class="topbar-title-sub">Préstamos pendientes — Sistema de Pañol</div>
+        </div>
+    </div>
+    <div class="topbar-links">
+        <a href="{% url 'panol_home' %}">Pañol</a>
+        <a href="{% url 'carga_masiva' %}">Carga masiva</a>
+        <a href="{% url 'reporte_profesores' %}">Reporte profesores</a>
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="messages">
+        {% if mensaje_error %}
+            <div class="msg-error">⚠ {{ mensaje_error }}</div>
+        {% endif %}
+        {% if mensaje_exito %}
+            <div class="msg-success">✔ {{ mensaje_exito }}</div>
+        {% endif %}
+    </div>
+
+    <!-- FILTROS -->
+    <div class="card">
+        <div class="card-header">
+            🎓 Filtros por curso y especialidad
+            <span class="badge">Solo préstamos pendientes</span>
+        </div>
+       <form method="get" class="filtros-form">
+    <div>
+        <label>Curso:</label><br>
+        <select name="curso">
+            <option value="">Todos</option>
+            {% for c in cursos %}
+                <option value="{{ c }}" {% if c == curso_sel %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div>
+        <label>Especialidad:</label><br>
+        <select name="especialidad">
+            <option value="">Todas</option>
+            {% for e in especialidades %}
+                <option value="{{ e }}" {% if e == esp_sel %}selected{% endif %}>{{ e }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div>
+        <label>Desde fecha préstamo:</label><br>
+        <input type="date" name="desde" value="{{ fecha_desde }}">
+    </div>
+
+    <div>
+        <label>Hasta fecha préstamo:</label><br>
+        <input type="date" name="hasta" value="{{ fecha_hasta }}">
+    </div>
+
+    <div>
+        <button type="submit" class="btn-filtrar">Aplicar filtros</button>
+        <a href="{% url 'reporte_cursos' %}" class="btn-limpiar" style="text-decoration:none; display:inline-block; text-align:center;">
+            Limpiar
+        </a>
+    </div>
+</form>
+
+    </div>
+
+    <!-- TABLA DE PRÉSTAMOS -->
+    <div class="card">
+        <div class="card-header">
+            📋 Préstamos pendientes por curso
+        </div>
+
+        {% if prestamos %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Curso</th>
+                        <th>Especialidad</th>
+                        <th>Alumno</th>
+                        <th>Ítem</th>
+                        <th>Cant.</th>
+                        <th>Fecha préstamo</th>
+                        <th>Comentario devolución / Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in prestamos %}
+                        <tr>
+                            <td>{{ p.usuario.curso }}</td>
+                            <td>{{ p.usuario.especialidad }}</td>
+                            <td>{{ p.usuario.nombre }}</td>
+                            <td>{{ p.item.nombre }}</td>
+                            <td>{{ p.cantidad }}</td>
+                            <td>{{ p.fecha_prestamo|date:"d-m-Y H:i" }}</td>
+                            <td>
+                                <form method="post" style="margin:0;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="devolver_desde_curso">
+                                    <input type="hidden" name="prestamo_id" value="{{ p.id }}">
+                                    <!-- para mantener filtros al devolver -->
+                                    <input type="hidden" name="curso_sel" value="{{ curso_sel }}">
+                                    <input type="hidden" name="esp_sel" value="{{ esp_sel }}">
+                                    <input type="hidden" name="fecha_desde" value="{{ fecha_desde }}">
+                                    <input type="hidden" name="fecha_hasta" value="{{ fecha_hasta }}">
+
+                                    <input type="text"
+                                           name="comentario_devolucion"
+                                           class="comentario-input"
+                                           placeholder="Comentario (opcional)">
+
+                                    <button type="submit" class="btn-devolver">
+                                        Devolver
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No hay préstamos pendientes para los filtros seleccionados.</p>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>

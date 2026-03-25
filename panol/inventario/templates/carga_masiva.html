@@ -1,0 +1,280 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Carga masiva - Sistema de Pañol</title>
+    <style>
+        :root {
+            --azul: #003f7d;
+            --azul-claro: #1769aa;
+            --amarillo: #ffc727;
+            --fondo: #f4f6fb;
+            --texto: #222;
+            --error: #c62828;
+            --success: #2e7d32;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        /* TOPBAR sencilla */
+        .topbar {
+            background: var(--azul);
+            color: #fff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-colegio {
+            height: 40px;
+        }
+        .titulo-sistema-main {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .titulo-sistema-sub {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+        .topbar-right a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .topbar-right a:hover {
+            background: rgba(255,255,255,0.18);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 24px auto 40px;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .card-header {
+            font-weight: bold;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--azul);
+            font-size: 16px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--amarillo);
+            color: #333;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        select,
+        input[type="file"] {
+            width: 100%;
+            padding: 8px 9px;
+            margin: 4px 0 10px;
+            border-radius: 6px;
+            border: 1px solid #cfd3dc;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        button {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: var(--azul-claro);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--azul);
+        }
+
+        .messages { margin-bottom: 10px; }
+
+        .msg-error {
+            background: #ffebee;
+            color: var(--error);
+            border-left: 4px solid var(--error);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .msg-success {
+            background: #e8f5e9;
+            color: var(--success);
+            border-left: 4px solid var(--success);
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .info-box {
+            background: #fffaf0;
+            border-radius: 10px;
+            padding: 18px 20px;
+            border: 1px solid #ffe0a3;
+        }
+
+        .info-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        pre {
+            background: #f5f5f5;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+
+        .small-text {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-left">
+        <img src="{% static 'img/logo_salesianos.png' %}"
+             alt="Salesianos Concepción"
+             class="logo-colegio">
+        <div>
+            <div class="titulo-sistema-main">Carga masiva</div>
+            <div class="titulo-sistema-sub">Importar usuarios o ítems desde CSV — Sistema de Pañol</div>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <a href="/">Volver al pañol</a>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- Mensajes -->
+    <div class="messages">
+        {% for e in errores %}
+            <div class="msg-error">⚠ {{ e }}</div>
+        {% endfor %}
+
+        {% if resultado %}
+            <div class="msg-success">
+                ✔ Carga de {{ resultado.tipo }} completada.
+                Creados: {{ resultado.creados }} — Actualizados: {{ resultado.actualizados }}.
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Formulario de carga -->
+    <div class="card">
+        <div class="card-header">
+            📂 Cargar archivo CSV
+            <span class="badge">IMPORTAR</span>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <label>Tipo de carga:</label>
+            <select name="tipo" required>
+                <option value="">Seleccione...</option>
+                <option value="items" {% if resultado.tipo == 'items' %}selected{% endif %}>Ítems (herramientas / fungibles)</option>
+                <option value="usuarios" {% if resultado.tipo == 'usuarios' %}selected{% endif %}>Usuarios (alumnos / profesores)</option>
+            </select>
+
+            <label>Archivo CSV:</label>
+            <input type="file" name="archivo" accept=".csv" required>
+
+            <button type="submit" class="btn-primary">Cargar archivo</button>
+        </form>
+    </div>
+
+    <!-- Formato esperado -->
+    <div class="card">
+        <div class="card-header">
+            📄 Formato esperado del CSV
+        </div>
+
+        <div class="info-box">
+            <div class="info-title">Para ÍTEMS</div>
+            <p class="small-text">
+                Encabezados esperados (incluye <strong>ubicacion</strong> para el estante/casilla del pañol):
+            </p>
+            <pre>nombre,codigo_interno,tipo,area,ubicacion,stock_actual,stock_minimo</pre>
+
+            <p class="small-text">Ejemplos:</p>
+            <pre>
+Llave fija 13,LL13,herramienta,mecanica,"Estante A1",10,2
+Cinta aisladora negra,CA01,fungible,electricidad,"Gaveta D3",50,10
+            </pre>
+
+            <hr style="margin:18px 0; border:none; border-top:1px solid #f0d9a6;">
+
+            <div class="info-title">Para USUARIOS</div>
+            <p class="small-text">
+                Encabezados esperados:
+            </p>
+            <pre>rut,nombre,tipo,credencial_codigo,curso,especialidad,activo</pre>
+
+            <p class="small-text">Ejemplos:</p>
+            <pre>
+11111111-1,Juan Pérez,alumno,12345,4°M A,Mecánica Automotriz,1
+22222222-2,Ana Soto,profesor,PROF-001,Docente,Electricidad,1
+            </pre>
+
+            <p class="small-text">
+                El campo <code>activo</code> acepta valores como <code>1</code>, <code>0</code>, <code>si</code>, <code>no</code>, <code>true</code>, etc.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

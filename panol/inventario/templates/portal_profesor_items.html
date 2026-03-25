@@ -1,0 +1,229 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Portal Profesores — Pañol</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Barra superior institucional */
+        .topbar {
+            background-color: #003f7d;
+            color: #ffffff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-logo {
+            height: 46px;
+        }
+
+        .topbar-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .topbar-subtitle {
+            margin: 0;
+            font-size: 12px;
+            opacity: 0.85;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .topbar-username {
+            font-weight: 500;
+        }
+
+        .btn-logout {
+            background-color: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            color: #ffffff;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .btn-logout:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        /* Contenedor principal */
+        .page-container {
+            padding: 30px 16px 40px;
+        }
+
+        .card-main {
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #dde3ec;
+        }
+
+        .card-title-main {
+            color: #003f7d;
+            font-weight: 650;
+        }
+
+        .card-subtitle-main {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .form-control {
+            border-radius: 8px;
+        }
+
+        .table thead th {
+            background-color: #d7e6ff;
+            color: #003f7d;
+            font-weight: 600;
+            border-bottom: 1px solid #c7d7f0;
+        }
+
+        .table tbody tr:nth-child(odd) {
+            background-color: #f9fbff;
+        }
+
+        .table tbody tr:nth-child(even) {
+            background-color: #f1f4fa;
+        }
+
+        .table td, .table th {
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        .small-note {
+            font-size: 13px;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- BARRA SUPERIOR CON LOGO -->
+<header class="topbar">
+    <div class="topbar-left">
+        <img src="{% static 'img/logo_salesianos.png' %}" alt="Logo Salesianos" class="topbar-logo">
+        <div>
+            <p class="topbar-title">Portal Profesores — Pañol</p>
+            <p class="topbar-subtitle">Consulta de stock de materiales y herramientas</p>
+        </div>
+    </div>
+    <div class="topbar-right">
+        {% if usuario.is_authenticated %}
+            <span class="topbar-username">{{ usuario.username }}</span>
+        {% endif %}
+        <a href="{% url 'logout' %}" class="btn-logout">Cerrar sesión</a>
+    </div>
+</header>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="container page-container">
+    <div class="card card-main">
+        <div class="card-body">
+            <h3 class="card-title card-title-main">Stock de materiales y herramientas</h3>
+            <p class="card-subtitle-main mb-4">
+                Aquí puedes ver qué materiales hay disponibles actualmente en el pañol.
+                Usa esta información para planificar tus clases y pedir materiales a tus alumnos.
+            </p>
+
+            <!-- Buscador -->
+            <form method="get" class="row g-2 mb-3">
+                <div class="col-md-8 col-lg-9">
+                    <input
+                        type="text"
+                        name="buscar"
+                        value="{{ buscar }}"
+                        class="form-control"
+                        placeholder="Buscar por nombre o código interno..."
+                    >
+                </div>
+                <div class="col-md-4 col-lg-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-50">Buscar</button>
+                    <a href="{% url 'portal_profesor_items' %}" class="btn btn-outline-secondary w-50">Limpiar</a>
+                </div>
+            </form>
+
+            <!-- Tabla de stock -->
+            <div class="table-responsive">
+                <table class="table table-sm mb-2">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Código interno</th>
+                            <th>Tipo</th>
+                            <th>Área</th>
+                            <th>Ubicación</th>
+                            <th class="text-end">Stock actual</th>
+                            <th class="text-end">Stock mínimo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if items %}
+                            {% for item in items %}
+                                <tr>
+                                    <td>{{ item.nombre }}</td>
+                                    <td>{{ item.codigo_interno }}</td>
+                                    <td>{{ item.tipo|title }}</td>
+                                    <td>{{ item.area|default:"-" }}</td>
+                                    <td>{{ item.ubicacion|default:"-" }}</td>
+                                    <td class="text-end">{{ item.stock_actual }}</td>
+                                    <td class="text-end">{{ item.stock_minimo }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-3">
+                                    No hay ítems que coincidan con la búsqueda.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="small-note mt-2">
+                * La solicitud de materiales la coordinas tú directamente con los alumnos y el pañol.
+                Este portal solo muestra el stock disponible.
+            </p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

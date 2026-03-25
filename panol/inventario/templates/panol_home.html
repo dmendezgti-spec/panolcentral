@@ -1,0 +1,428 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Sistema del Pañol</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        :root {
+            --azul: #003f7d;
+            --azul-claro: #1769aa;
+            --amarillo: #ffc727;
+            --fondo: #f4f6fb;
+            --texto: #222;
+            --error: #c62828;
+            --success: #2e7d32;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--fondo);
+            color: var(--texto);
+            font-family: Arial, sans-serif;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            background: var(--azul);
+            color: #fff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 260px;
+        }
+        .logo-colegio { height: 44px; }
+        .titulo-sistema-main { font-size: 18px; font-weight: 700; }
+        .titulo-sistema-sub { font-size: 11px; opacity: 0.9; }
+
+        .topbar-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+        .topbar-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255,255,255,0.25);
+            display: inline-block;
+        }
+        .topbar-links a:hover { background: rgba(255,255,255,0.18); }
+
+        .btn-crear-profesor {
+            background: var(--amarillo);
+            color: #222 !important;
+            font-weight: 800;
+            border: 1px solid rgba(0,0,0,0.15) !important;
+        }
+        .btn-logout {
+            background:#c62828;
+            color:#fff !important;
+            font-weight:800;
+            border: 1px solid rgba(255,255,255,0.25) !important;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 22px auto 40px;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: #fff;
+            padding: 18px 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+        }
+
+        .card-header {
+            font-weight: 800;
+            color: var(--azul);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            background: var(--amarillo);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        label { font-weight: 700; font-size: 13px; }
+
+        input, select {
+            width: 100%;
+            padding: 10px 10px;
+            border-radius: 8px;
+            border: 1px solid #cfd3dc;
+            margin: 6px 0 10px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--azul-claro);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(23,105,170,0.18);
+        }
+
+        button {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-primary { background: var(--azul-claro); color: #fff; }
+        .btn-primary:hover { background: var(--azul); }
+
+        .btn-secondary { background: #e0e3f0; color: var(--azul); }
+        .btn-secondary:hover { background: #cfd3e6; }
+
+        .messages div {
+            margin-bottom: 8px;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        .msg-error {
+            background: #ffebee;
+            border-left: 4px solid var(--error);
+            color: var(--error);
+        }
+        .msg-success {
+            background: #e8f5e9;
+            border-left: 4px solid var(--success);
+            color: var(--success);
+        }
+
+        .layout-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+        .col-2 { flex: 1 1 320px; }
+
+        .small-text { font-size: 12px; color: #666; }
+
+        /* Autocomplete */
+        #sugerencias-items {
+            background:#fff;
+            border:1px solid #cfd3dc;
+            border-radius:10px;
+            max-height:240px;
+            overflow-y:auto;
+            margin-top:4px;
+            display:none;
+            position:relative;
+            z-index:50;
+        }
+        .sug-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            border-bottom: 1px solid #f2f2f2;
+        }
+        .sug-item:hover { background: #e8f0fe; }
+
+        /* responsive extra */
+        @media (max-width: 600px) {
+            .container { padding: 0 12px; }
+            .card { padding: 14px 14px; }
+            .logo-colegio { height: 40px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div class="topbar-left">
+        <img src="{% static 'img/logo_salesianos.png' %}" alt="Salesianos Concepción" class="logo-colegio">
+        <div>
+            <div class="titulo-sistema-main">Sistema de Pañol</div>
+            <div class="titulo-sistema-sub">Control de herramientas y fungibles — Salesianos Concepción</div>
+        </div>
+    </div>
+
+    <div class="topbar-links">
+        <a href="/carga-masiva/">Carga masiva</a>
+        <a href="/reporte-cursos/">Reporte por curso</a>
+        <a href="/reporte-profesores/">Reporte por profesores</a>
+        <a href="/dashboard/">Dashboard</a>
+
+        {% if es_admin %}
+            <a href="{% url 'crear_profesor' %}" class="btn-crear-profesor">➕ Crear Profesor</a>
+        {% endif %}
+
+        <a href="{% url 'logout' %}" class="btn-logout">Cerrar sesión</a>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <div class="card-header">
+            📛 Identificación de usuario
+            <span class="badge">Escáner / código</span>
+        </div>
+
+        <form method="GET">
+            <label>Escanear credencial o ingresar código:</label>
+            <input type="text" name="credencial" value="{{ credencial }}" placeholder="Ej: 12345" autofocus>
+            <button type="submit" class="btn-primary">Buscar usuario</button>
+        </form>
+
+        {% if credencial %}
+            <p class="small-text">Código leído: <strong>{{ credencial }}</strong></p>
+        {% endif %}
+    </div>
+
+    <div class="messages">
+        {% if mensaje_error %}
+            <div class="msg-error">⚠ {{ mensaje_error }}</div>
+        {% endif %}
+        {% if mensaje_exito %}
+            <div class="msg-success">✔ {{ mensaje_exito }}</div>
+        {% endif %}
+    </div>
+
+    {% if usuario %}
+    <div class="layout-flex">
+
+        <div class="col-2">
+            <div class="card">
+                <div class="card-header">👤 Datos del usuario</div>
+                <p><strong>Nombre:</strong> {{ usuario.nombre }}</p>
+                <p><strong>Tipo:</strong> {{ usuario.tipo|title }}</p>
+
+                {% if usuario.curso %}
+                    <p><strong>Curso:</strong> {{ usuario.curso }}</p>
+                {% endif %}
+                {% if usuario.especialidad %}
+                    <p><strong>Especialidad:</strong> {{ usuario.especialidad }}</p>
+                {% endif %}
+
+                <a class="btn-secondary" href="{% url 'reporte_alumno_pdf' usuario.id %}" target="_blank" style="display:inline-block; margin-top:8px; text-decoration:none; padding:10px 12px; border-radius:8px;">
+                    Exportar PDF
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-header">🧰 Entrega de herramienta / fungible</div>
+
+                <form method="POST" id="form-entrega">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="entrega">
+                    <input type="hidden" name="credencial" value="{{ credencial }}">
+                    <input type="hidden" name="item_id" id="item-id-seleccionado">
+
+                    <label>Buscar ítem (nombre o código):</label>
+                    <input type="text" id="buscador-item" autocomplete="off" placeholder="Ej: taladro, llave, LL13, CA01…">
+
+                    <div id="sugerencias-items"></div>
+
+                    <small class="small-text">Escribe al menos 2 caracteres y selecciona una opción de la lista.</small>
+
+                    <label style="margin-top:10px; display:block;">Cantidad:</label>
+                    <input type="number" name="cantidad" value="1" min="1">
+
+                    <button type="submit" class="btn-primary" style="margin-top:8px;">Registrar entrega</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-2">
+            <div class="card">
+                <div class="card-header">📋 Préstamos pendientes</div>
+
+                {% if prestamos %}
+                    <ul style="padding-left:18px; margin-top:4px;">
+                        {% for p in prestamos %}
+                            <li style="margin-bottom:12px;">
+                                <strong>{{ p.item.nombre }}</strong> — {{ p.cantidad }} ud.
+                                <span class="small-text">({{ p.fecha_prestamo|date:"d-m-Y H:i" }})</span>
+
+                                <!-- DEVOLVER CON COMENTARIO -->
+                                <form method="POST" style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="devolver">
+                                    <input type="hidden" name="credencial" value="{{ credencial }}">
+                                    <input type="hidden" name="prestamo_id" value="{{ p.id }}">
+
+                                    <input type="text"
+                                           name="comentario_devolucion"
+                                           placeholder="Comentario (opcional)"
+                                           style="flex:1; min-width:200px; padding:8px 10px; border-radius:8px; border:1px solid #cfd3dc;">
+
+                                    <button type="submit" class="btn-secondary" style="padding:10px 12px;">
+                                        Devolver
+                                    </button>
+                                </form>
+
+                                {% if p.observacion_devolucion %}
+                                    <div class="small-text" style="color:#c62828; margin-top:6px;">
+                                        📝 Obs. devolución: {{ p.observacion_devolucion }}
+                                    </div>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No tiene préstamos pendientes.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+    {% elif credencial %}
+        <div class="card">
+            <div class="card-header">🚫 Usuario no encontrado</div>
+            <p>No existe un usuario registrado con la credencial <strong>{{ credencial }}</strong>.</p>
+            <p class="small-text">Verifique el código o revise la carga masiva de usuarios.</p>
+        </div>
+    {% endif %}
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const input = document.getElementById('buscador-item');
+    const contenedor = document.getElementById('sugerencias-items');
+    const hiddenId = document.getElementById('item-id-seleccionado');
+    const form = document.getElementById('form-entrega');
+
+    if (!input || !contenedor || !hiddenId || !form) return;
+
+    let timeoutId = null;
+
+    input.addEventListener('input', function() {
+        const q = input.value.trim();
+        hiddenId.value = '';
+
+        if (q.length < 2) {
+            contenedor.style.display = 'none';
+            contenedor.innerHTML = '';
+            return;
+        }
+
+        if (timeoutId) clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => {
+            fetch(`/api/items/?q=${encodeURIComponent(q)}`)
+                .then(resp => resp.json())
+                .then(data => {
+                    contenedor.innerHTML = '';
+                    const resultados = data.results || [];
+
+                    if (!resultados.length) {
+                        contenedor.style.display = 'none';
+                        return;
+                    }
+
+                    resultados.forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = 'sug-item';
+
+                        div.innerHTML = `
+                            <div><strong>${item.nombre}</strong></div>
+                            <div style="color:#555;">
+                                Cod: ${item.codigo_interno} — ${item.tipo} — Stock: ${item.stock_actual}
+                                ${item.ubicacion ? ' — Ub: ' + item.ubicacion : ''}
+                            </div>
+                        `;
+
+                        div.addEventListener('click', () => {
+                            input.value = `${item.nombre} (Cod: ${item.codigo_interno})`;
+                            hiddenId.value = item.id;
+                            contenedor.style.display = 'none';
+                        });
+
+                        contenedor.appendChild(div);
+                    });
+
+                    contenedor.style.display = 'block';
+                })
+                .catch(err => console.error('Error buscando ítems:', err));
+        }, 250);
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!contenedor.contains(e.target) && e.target !== input) {
+            contenedor.style.display = 'none';
+        }
+    });
+
+    form.addEventListener('submit', function(e) {
+        if (!hiddenId.value) {
+            e.preventDefault();
+            alert('Debes seleccionar un ítem desde la lista de sugerencias.');
+        }
+    });
+});
+</script>
+
+</body>
+</html>

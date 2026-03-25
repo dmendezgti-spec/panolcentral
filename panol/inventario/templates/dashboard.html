@@ -1,0 +1,461 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard del pañol</title>
+
+    <style>
+        :root {
+            --bg: #f4f6fb;
+            --bg-card: #ffffff;
+            --text: #1f2933;
+            --text-soft: #6b7280;
+            --primary: #005bb5;
+            --primary-soft: #e3f2ff;
+            --border-card: #d1d5e0;
+
+            --bg-dark: #0f172a;
+            --bg-card-dark: #111827;
+            --text-dark: #e5e7eb;
+            --text-soft-dark: #9ca3af;
+            --border-card-dark: #1f2937;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        body.dark {
+            background: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        .topbar {
+            background: #003f7d;
+            color: #fff;
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-logo { height: 40px; }
+
+        .topbar-title-main {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .topbar-title-sub {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        .topbar-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-top {
+            border-radius: 999px;
+            padding: 6px 14px;
+            border: 1px solid rgba(255,255,255,0.5);
+            background: transparent;
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-top:hover { background: rgba(255,255,255,0.15); }
+
+        #btnDarkMode {
+            background: #111827;
+            border-radius: 999px;
+            border: none;
+            color: #f9fafb;
+            font-size: 13px;
+            padding: 6px 14px;
+            cursor: pointer;
+        }
+        #btnDarkMode:hover { background: #020617; }
+
+        .container {
+            max-width: 1200px;
+            margin: 24px auto 40px;
+            padding: 0 16px;
+        }
+
+        .cards-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-card);
+            padding: 14px 16px;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
+        }
+
+        body.dark .card {
+            background: var(--bg-card-dark);
+            border-color: var(--border-card-dark);
+        }
+
+        .card-metric-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--text-soft);
+            margin-bottom: 4px;
+        }
+
+        body.dark .card-metric-title { color: var(--text-soft-dark); }
+
+        .card-metric-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .card-metric-sub {
+            font-size: 12px;
+            color: var(--text-soft);
+            margin-top: 2px;
+        }
+
+        body.dark .card-metric-sub { color: var(--text-soft-dark); }
+
+        .card-section { margin-bottom: 20px; }
+
+        .card-header {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-soft);
+            margin-bottom: 10px;
+        }
+
+        body.dark .card-subtitle { color: var(--text-soft-dark); }
+
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+        }
+
+        .chart-empty {
+            font-size: 13px;
+            color: var(--text-soft);
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        body.dark .chart-empty { color: var(--text-soft-dark); }
+
+        @media (max-width: 900px) {
+            .cards-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .cards-row {
+                grid-template-columns: 1fr;
+            }
+            .chart-wrapper { height: 220px; }
+        }
+    </style>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="topbar-left">
+        <img src="{% static 'img/logo_salesianos.png' %}" alt="Logo" class="topbar-logo">
+        <div>
+            <div class="topbar-title-main">Dashboard del pañol</div>
+            <div class="topbar-title-sub">Uso de herramientas y fungibles</div>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <button class="btn-top" onclick="window.location.href='{% url 'panol_home' %}'">
+            Volver al pañol
+        </button>
+        <button id="btnDarkMode">Modo oscuro</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- Tarjetas métricas -->
+    <div class="cards-row">
+        <div class="card">
+            <div class="card-metric-title">Préstamos totales (días)</div>
+            <div class="card-metric-value">
+                {{ prestamos_por_dia_json|safe|length }}
+            </div>
+            <div class="card-metric-sub">
+                Días con movimientos registrados.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-metric-title">Préstamos pendientes</div>
+            <div class="card-metric-value">{{ prestamos_pendientes }}</div>
+            <div class="card-metric-sub">
+                Ítems aún sin devolución.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-metric-title">Herramientas distintas</div>
+            <div class="card-metric-value">{{ herramientas_distintas }}</div>
+            <div class="card-metric-sub">
+                Ítems que se han prestado al menos una vez.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-metric-title">Última actualización</div>
+            <div class="card-metric-value" style="font-size:18px;">
+                {{ ahora_servidor|date:"d-m-Y H:i" }}
+            </div>
+            <div class="card-metric-sub">Hora del servidor</div>
+        </div>
+    </div>
+
+    <!-- Gráfico 1 -->
+    <div class="card card-section">
+        <div class="card-header">📈 Evolución de préstamos en el tiempo</div>
+        <div class="card-subtitle">
+            Préstamos realizados por día (herramientas y fungibles).
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="chartEvolucion"></canvas>
+            <div id="msgEvolucion" class="chart-empty" style="display:none;">
+                No hay datos suficientes para mostrar este gráfico.
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico 2 -->
+    <div class="card card-section">
+        <div class="card-header">🛠️ Top 8 herramientas más utilizadas (general)</div>
+        <div class="card-subtitle">
+            Herramientas con más préstamos registrados en el sistema.
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="chartTopItems"></canvas>
+            <div id="msgTopItems" class="chart-empty" style="display:none;">
+                No hay datos suficientes para mostrar este gráfico.
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico 3 -->
+    <div class="card card-section">
+        <div class="card-header">🏫 Uso de herramientas por curso</div>
+        <div class="card-subtitle">
+            Comparación del uso de las mismas herramientas entre cursos.
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="chartCursos"></canvas>
+            <div id="msgCurso" class="chart-empty" style="display:none;">
+                No hay datos suficientes para mostrar este gráfico.
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // -------- Datos desde Django (ya en JSON válido) --------
+    const fechas = {{ fechas_json|safe }};
+    const prestamosPorDia = {{ prestamos_por_dia_json|safe }};
+
+    const labelsTopItems = {{ labels_top_items_json|safe }};
+    const dataTopItems = {{ data_top_items_json|safe }};
+
+    const cursosLabels = {{ cursos_labels_json|safe }};
+    const datasetsPorCurso = {{ datasets_por_curso_json|safe }};
+    const itemsGlobales = {{ items_globales_json|safe }};
+
+    // -------- Modo oscuro --------
+    let darkMode = false;
+    const body = document.body;
+    const btnDark = document.getElementById("btnDarkMode");
+
+    btnDark.addEventListener("click", () => {
+        darkMode = !darkMode;
+        body.classList.toggle("dark", darkMode);
+        btnDark.textContent = darkMode ? "Modo claro" : "Modo oscuro";
+    });
+
+    // -------- Colores --------
+    function lineColor() { return darkMode ? "#facc15" : "#1769aa"; }
+    function lineBg() { return darkMode ? "rgba(250, 204, 21, 0.25)" : "rgba(23,105,170,0.20)"; }
+
+    const palette = [
+        "#2563eb", "#16a34a", "#f97316", "#ef4444",
+        "#8b5cf6", "#0ea5e9", "#facc15", "#ec4899",
+        "#22c55e", "#a855f7"
+    ];
+    const colorByIndex = i => palette[i % palette.length];
+
+    // -------- Gráfico 1: Evolución --------
+    (function () {
+        const ctx = document.getElementById("chartEvolucion");
+        const msg = document.getElementById("msgEvolucion");
+        if (!ctx || fechas.length === 0 || prestamosPorDia.length === 0) {
+            if (msg) msg.style.display = "block";
+            return;
+        }
+        new Chart(ctx, {
+            type: "line",
+            data: {
+                labels: fechas,
+                datasets: [{
+                    label: "Préstamos por día",
+                    data: prestamosPorDia,
+                    borderColor: lineColor(),
+                    backgroundColor: lineBg(),
+                    borderWidth: 2,
+                    tension: 0.4,
+                    pointRadius: 3,
+                    pointHoverRadius: 4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { font: { size: 12 } }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            font: { size: 11 },
+                            autoSkip: true
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, font: { size: 11 } }
+                    }
+                }
+            }
+        });
+    })();
+
+    // -------- Gráfico 2: Top items --------
+    (function () {
+        const ctx = document.getElementById("chartTopItems");
+        const msg = document.getElementById("msgTopItems");
+        if (!ctx || labelsTopItems.length === 0 || dataTopItems.length === 0) {
+            if (msg) msg.style.display = "block";
+            return;
+        }
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: labelsTopItems,
+                datasets: [{
+                    label: "Cantidad de préstamos",
+                    data: dataTopItems,
+                    backgroundColor: labelsTopItems.map((_, i) => colorByIndex(i)),
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { font: { size: 12 } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.parsed.y} préstamo(s)`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { font: { size: 11 }, maxRotation: 25, minRotation: 0 }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, font: { size: 11 } }
+                    }
+                }
+            }
+        });
+    })();
+
+    // -------- Gráfico 3: por curso --------
+    (function () {
+        const ctx = document.getElementById("chartCursos");
+        const msg = document.getElementById("msgCurso");
+        if (!ctx || cursosLabels.length === 0 || itemsGlobales.length === 0 || datasetsPorCurso.length === 0) {
+            if (msg) msg.style.display = "block";
+            return;
+        }
+
+        const datasets = datasetsPorCurso.map((ds, i) => ({
+            label: ds.label,
+            data: ds.data,
+            backgroundColor: colorByIndex(i),
+            borderRadius: 3
+        }));
+
+        new Chart(ctx, {
+            type: "bar",
+            data: { labels: itemsGlobales, datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { font: { size: 11 } }
+                    },
+                    tooltip: { mode: "index", intersect: false }
+                },
+                scales: {
+                    x: {
+                        ticks: { font: { size: 10 }, maxRotation: 45, minRotation: 0 }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, font: { size: 11 } }
+                    }
+                }
+            }
+        });
+    })();
+</script>
+</body>
+</html>

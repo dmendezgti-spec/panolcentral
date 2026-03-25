@@ -1,0 +1,169 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Crear Profesor</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Barra superior institucional */
+        .topbar {
+            background-color: #003f7d; /* azul institucional */
+            color: #ffffff;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-logo {
+            height: 42px;
+        }
+
+        .topbar-title {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .topbar-subtitle {
+            margin: 0;
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .topbar-right a {
+            color: #ffffff;
+            font-size: 13px;
+            text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .topbar-right a:hover {
+            background-color: rgba(255,255,255,0.12);
+        }
+
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #003f7d;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background-color: #0056d6;
+            border-color: #0056d6;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background-color: #0041a8;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+
+        .form-control {
+            border-radius: 8px;
+        }
+
+        .container-box {
+            margin-top: 50px;
+        }
+
+        @media (max-width: 576px) {
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Barra superior con logo e info -->
+<header class="topbar">
+    <div class="topbar-left">
+        <img src="{% static 'img/logo_salesianos.png' %}" alt="Logo Salesianos" class="topbar-logo">
+        <div>
+            <p class="topbar-title">Pañol · Salesianos Concepción</p>
+            <p class="topbar-subtitle">Gestión de usuarios · Crear profesor</p>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <a href="{% url 'dashboard' %}">Volver al panel</a>
+    </div>
+</header>
+
+<div class="container container-box">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card p-4">
+                <h2 class="text-center mb-4">Crear Profesor</h2>
+
+                {% if messages %}
+                    <div class="mb-3">
+                        {% for msg in messages %}
+                            <div class="alert alert-{{ msg.tags }}">
+                                {{ msg }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Usuario (correo o nombre)</label>
+                        <input type="text" name="username" class="form-control" placeholder="ej: profe.juan" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+                        <input type="email" name="email" class="form-control" placeholder="opcional">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Crear Profesor</button>
+
+                    <a href="/" class="btn btn-secondary w-100 mt-3">Volver al inicio</a>
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

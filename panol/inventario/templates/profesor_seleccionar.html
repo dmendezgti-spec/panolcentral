@@ -1,0 +1,201 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Portal Profesores - Seleccionar</title>
+    <style>
+        :root {
+            --azul: #003f7d;
+            --azul-claro: #1769aa;
+            --amarillo: #ffc727;
+            --fondo: #f4f6fb;
+            --texto: #222;
+            --borde-card: #dde3f0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        /* TOPBAR */
+        .topbar {
+            background: var(--azul);
+            color: #fff;
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-logo {
+            height: 40px;
+        }
+
+        .topbar-title-main {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .topbar-title-sub {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        .topbar-right a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 13px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.4);
+            margin-left: 8px;
+        }
+
+        .topbar-right a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 24px auto 40px;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--borde-card);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+        }
+
+        h2 {
+            margin: 0 0 4px;
+            color: var(--azul);
+        }
+
+        .text-muted {
+            font-size: 13px;
+            color: #666;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        thead {
+            background: var(--azul);
+            color: #fff;
+        }
+
+        th, td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e0e3f0;
+            text-align: left;
+        }
+
+        tr:hover {
+            background: #f3f6ff;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--azul-claro);
+            color: #fff;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--azul);
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 14px 10px;
+            color: #777;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="topbar-left">
+        <img src="{% static 'img/logo_salesianos.png' %}" alt="Salesianos" class="topbar-logo">
+        <div>
+            <div class="topbar-title-main">Portal Profesores — Pañol</div>
+            <div class="topbar-title-sub">Seleccionar profesor para crear solicitudes</div>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <a href="{% url 'panol_home' %}">Volver al pañol</a>
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h2>Seleccionar Profesor</h2>
+        <p class="text-muted">
+            Elige un profesor para entrar a su portal y crear solicitudes de materiales.
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>RUT</th>
+                    <th>Credencial / Código</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profesor in profesores %}
+                <tr>
+                    <td>{{ profesor.nombre }}</td>
+                    <td>{{ profesor.rut }}</td>
+                    <td>{{ profesor.credencial_codigo }}</td>
+                    <td>
+                        <a href="{% url 'profesor_crear_solicitud' profesor.id %}" class="btn btn-primary">
+                            Entrar como profesor
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="empty-row">
+                        No hay profesores registrados en el sistema.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
